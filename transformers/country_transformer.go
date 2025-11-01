@@ -2,7 +2,7 @@ package transformers
 
 import "country-search/models"
 
-// Converts external API response → internal simplified model
+// Converts external API response
 func TransformRestCountryToResponse(apiResp *models.RestCountryAPIResponse) *models.CountryResponse {
 	capital := "N/A"
 	if len(apiResp.Capital) > 0 {

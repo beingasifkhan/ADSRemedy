@@ -26,7 +26,7 @@ func NewCountryService() *CountryService {
 func (s *CountryService) GetCountryByName(name string) (*models.CountryResponse, error) {
 	key := models.CountryCacheKey(strings.ToLower(name))
 
-	// 1️⃣ Check cache
+	// Check for cache
 	s.mu.RLock()
 	if val, ok := s.cache[key]; ok {
 		s.mu.RUnlock()
@@ -35,7 +35,7 @@ func (s *CountryService) GetCountryByName(name string) (*models.CountryResponse,
 	}
 	s.mu.RUnlock()
 
-	// 2️⃣ Call external API
+	// Call external API
 	url := fmt.Sprintf("https://restcountries.com/v3.1/name/%s", name)
 	resp, err := http.Get(url)
 	if err != nil {
@@ -56,7 +56,7 @@ func (s *CountryService) GetCountryByName(name string) (*models.CountryResponse,
 		return nil, fmt.Errorf("no country data found for %s", name)
 	}
 
-	// 3️⃣ Find exact match (case-insensitive)
+	// Finding exact match (case-insensitive)
 	var matched *models.RestCountryAPIResponse
 	for _, item := range apiResp {
 		if strings.EqualFold(item.Name.Common, name) {
@@ -70,15 +70,14 @@ func (s *CountryService) GetCountryByName(name string) (*models.CountryResponse,
 		matched = &apiResp[0]
 	}
 
-	// 4️⃣ Transform data
 	country := transformers.TransformRestCountryToResponse(matched)
 
-	// 5️⃣ Cache the result
+	// Cache the result
 	s.mu.Lock()
 	s.cache[key] = country
 	s.mu.Unlock()
 
-	// 6️⃣ TTL-based cache eviction (optional)
+	// Cache will be timeout after 10 mins
 	go func() {
 		time.Sleep(10 * time.Minute)
 		s.mu.Lock()

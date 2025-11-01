@@ -2,7 +2,7 @@ package models
 
 import "fmt"
 
-// Simplified structure for response
+// Resp
 type CountryResponse struct {
 	Name       string `json:"name"`
 	Capital    string `json:"capital"`

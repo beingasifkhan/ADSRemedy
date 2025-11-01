@@ -15,11 +15,7 @@ func main() {
 	countryService := services.NewCountryService()
 	countryController := controllers.NewCountryController(countryService)
 
-	//Routes
-	// api := r.Group("/api")
-	// {
-	// 	api.GET("/countries/search", countryController.SearchCountry)
-	// }
+	//Route
 
 	r.GET("api/countries/search", countryController.SearchCountry)
 

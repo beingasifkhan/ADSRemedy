@@ -42,13 +42,11 @@ func TestGetCountryByName(t *testing.T) {
 	}))
 	defer server.Close()
 
-	// Create a test instance of CountryService
+	// Creates a test instance of CountryService
 	service := &CountryService{
 		cache: make(map[string]*models.CountryResponse),
 	}
 
-	// Temporarily replace API call inside GetCountryByName with our mock server URL
-	// by shadowing the http.Get call inside a test-specific version of the function.
 	getFromMockAPI := func(name string) (*models.CountryResponse, error) {
 		url := fmt.Sprintf("%s/v3.1/name/%s", server.URL, name)
 		resp, err := http.Get(url)
@@ -66,11 +64,10 @@ func TestGetCountryByName(t *testing.T) {
 			return nil, fmt.Errorf("no country found")
 		}
 
-		// Convert API response using the same transformer
 		return transformers.TransformRestCountryToResponse(&apiResp[0]), nil
 	}
 
-	// ✅ Test with mock API
+	//Test with mock API
 	country, err := getFromMockAPI("India")
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -88,7 +85,7 @@ func TestGetCountryByName(t *testing.T) {
 		t.Errorf("expected ₹, got %s", country.Currency)
 	}
 
-	// ✅ Test caching logic
+	// Test caching logic
 	service.cache["country:india"] = country
 	if cached, ok := service.cache["country:india"]; !ok || cached.Name != "India" {
 		t.Errorf("cache not working properly, expected India in cache")
